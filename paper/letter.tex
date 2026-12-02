@@ -1,0 +1,86 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sinc}{\operatorname{sinc}}
+\title{Distinguishing a Fermi gas from a shuffled lattice with finite-image counts}
+\author{}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can one bit about positions in a particle image distinguish a degenerate Fermi gas from a shuffled lattice more reliably than the total count? We compare the one-dimensional zero-temperature ideal Fermi gas with a randomly shifted lattice containing one uniformly distributed particle per cell. Consider 128 independent images, each spanning 16 mean spacings, with 80\% independent detection. We prove that, at 5\% size, every test of the 128 total counts has power below 23.12\%, while one bit indicating whether either half contains at least ten detections attains power above 36.55\%. A randomized bit computed from the first tapered Fourier intensity attains 43.74\% numerically. With finer readouts, attainable powers reach 58.61\% for the two counts and 56.12\% for the single intensity. An unbounded-displacement control retains a quadratic low-frequency spectrum but removes the lattice occupancy ceiling. The comparison shows what a fixed acquisition loses by erasing positions and how the statistical encoding of a single intensity can affect its apparent value.
+\end{abstract}
+
+\paragraph{Finite observations of long-wavelength order.}
+A one-dimensional spin-polarized ideal Fermi gas at zero temperature and a shuffled lattice both suppress long-wavelength density fluctuations \cite{torq,gab}. In the former the static structure factor is linear near zero wave number; in the latter it can be quadratic. One finite image offers several physically natural readouts. Its particle count integrates density with constant weight, its lowest nonzero Fourier mode weights the two sides differently, and a two-channel detector can count the particles to the left and right of its midpoint. We ask how much the choice of readout affects the power to distinguish these two specified microscopic laws.
+
+Torquato, Kim and Klatt studied higher moments and full distributions of counts in finite windows \cite{tkk}. Charlier derived large-gap asymptotics for the joint count generating function on consecutive sine-process intervals \cite{charlier}. The finite Fourier concentration spectrum underlying our verification is classical \cite{slep}. Studies of scattering estimators have compared errors at low wave number on simulated patterns \cite{hawat}. A likelihood-ratio method treating multiple modes examines departures from a prescribed low-frequency shape and rejection under thinning \cite{klatt}. Our finite experiment permits a decision-theoretic comparison: we can bound the performance of \emph{every} use of the total counts and exhibit particular uses of spatial data on the same images. Resolving these simple hypotheses does not establish the low-frequency exponent of an unspecified material.
+
+\paragraph{The imaging experiment.}
+Set the true mean spacing to one. Under the null $P$, the particles lie at $j+U+V_j$, $j\in\mathbb Z$, with all $V_j$ and $U$ independent and uniform on $[0,1)$. Under the alternative $Q$, the stationary determinantal process has kernel $K(x,y)=\sinc(x-y)$ where $\sinc r=\sin(\pi r)/(\pi r)$, $\sinc 0=1$. Their structure factors, excluding the forward density peak and using angular wave number $k$, are \cite{torq,gab}
+\begin{equation}
+ S_P(k)=1-\left[\frac{\sin(k/2)}{k/2}\right]^2,\qquad
+ S_Q(k)=\min\{1,|k|/(2\pi)\}.
+\end{equation}
+Independently retain each particle with the common known probability $p=4/5$. The normalized observed spectra both tend to $1-p$ at the origin \cite{klatt}. The $M=128$ images each cover $[0,L)$ with $L=16$ and come from independently prepared realizations; the lattice phase $U$ is redrawn in each image. Write $A,B$ for counts on $[0,8),[8,16)$ and $N=A+B$. Size means $\Prob_P(\text{reject }P)$ and power means $\Prob_Q(\text{reject }P)$.
+
+\paragraph{One spatial bit versus an entire count.}
+Any randomized or deterministic test of the 128 values of $N$ with size at most $1/20$ has power below $0.231138164$. The following rule has size exactly $1/20$ and power strictly above $0.36557834$. For each image record one bit saying whether $\max(A,B)\ge10$. Reject if any bit is set. Otherwise reject on an independent coin of probability $1/20$. Its certified advantage over every whole-count test exceeds 13.44 percentage points.
+
+To see why the rule works, an interval of length eight meets at most nine unit lattice cells in positive length. An overflow is impossible under $P$, including after thinning. The sine process can put ten detected particles in either half. For its single-half probability $q$ the spectral Bernoulli representation \cite{hkpv} gives a lower bound from a finite set of eigenvalues of $K_{[0,8)}$. Projecting the finite Fourier operator onto Legendre polynomials and checking rational eigenvalue lower bounds yields $q>0.0015758982762$. The two halves have correlated counts, yet negative association of disjoint regions under $Q$ \cite{lyons} bounds the per-image no-overflow probability by $(1-q)^2$. Consequently the randomized-fallback power is at least $1-(19/20)(1-q)^{256}$. Without random fallback the power exceeds $0.3321$ at zero size, already exceeding the upper bound for every level-$0.05$ whole-count test by over ten percentage points.
+
+Under $P$, the unthinned whole-window count takes the values $L-1,L,L+1$ with probabilities $1/6,2/3,1/6$, respectively. Under $Q$, it is a sum of independent Bernoulli variables with parameters the eigenvalues of the compressed kernel. After thinning both laws are explicit, the latter up to its infinite spectrum. For exact product count laws $P_N,Q_N$, at size $\alpha$ the power obeys for every $\lambda\ge0$
+\begin{equation}
+ \beta\le\lambda\alpha+1-\sum_{\boldsymbol n}\min\{Q_N(\boldsymbol n),\lambda P_N(\boldsymbol n)\}.
+ \label{eq:dual}
+\end{equation}
+Our certificate bounds the overlap in this inequality using rational arithmetic and controls the effect of the omitted spectral mass on the entire alternative law. The looser independent certificate via Hellinger affinity gives $0.337913696$. A refined nonvalidated quadrature in Eq.~(\ref{eq:dual}) gives $0.22277922$. Details of the two certificates and the numerical calculation are in Supplemental Material, Secs.~S2, S4 and S7.
+
+\paragraph{Reading out the same first-mode intensity.}
+Let $u=x/L$, $z=e^{-2\pi i u}$, and $H(u)=1-\cos(2\pi u)$. Estimate the detected density in the same image by $\sum H(u_i)/L$. Subtracting its contribution to the first tapered Fourier amplitude gives the effective weight $H(u)(z+1/2)$ since $\int Hz=-1/2$ and $\int H=1$. With unit squared norm this gives
+\begin{equation}
+ b(u)=(3z-2z^2-z^{-1})/\sqrt{14},\quad F=\sum_{\rm detected}b(x_i/L),\quad I=|F|^2/L .
+\end{equation}
+The following rules receive only $I$. Let $r=\sqrt{LI}$, take a software angle $\theta$ uniform on $[0,2\pi)$ and draw two independent binomials, each with ten trials, of respective probabilities $(1+\cos(.75r\cos\theta))/2$ and $(1+\cos(.75r\sin\theta))/2$ conditional on $r,\theta$. Write $D$ for the sum of the two draws. Retaining just $1_{\{D\le14\}}$ gives single-image success probabilities approximately $0.209437$ and $0.264265$ under $P$ and $Q$. Calibrating the upper tail of the number of successes across images gives $43.74\%$ power. Retaining the full $D$ and rejecting for small $\sum D$ yields $56.12\%$ power (Supplement, Sec.~S8). The software draws use neither extra particles nor the phase of $F$.
+
+\begin{table}[ht]
+\centering
+\caption{Same 128 images and 5\% size. The certified limit applies to any total-count test. Other values are numerical attainable powers of specified rules.}
+\begin{tabular}{lr}\hline
+Per-image readout and decision statistic & Power (\%)\\ \hline
+Whole count $N$, all tests & $<23.12$ (certified upper)\\
+Overflow in either half, one bit & 36.58\\
+Pair outside the joint null support, one bit & 38.55\\
+One bit from $I$, $D\le14$ & 43.74\\
+One score from $I$, $D=0,\ldots,20$ & 56.12\\
+Two half-counts, support check and bounded likelihood score & 58.61\\ \hline
+\end{tabular}
+\label{tab:compare}
+\end{table}
+
+The geometry of the joint support matters. A half can contain nine detections only by using both its boundary cells; the two halves cannot both use their common cell. Thus $(9,9)$ is impossible under $P$ even though neither coordinate alone overflows. Rejecting every pair outside the joint support, with a randomized fallback, improves the overflow rule. A test can also use the frequencies of the pairs that belong to both supports. Using the joint law computed from the determinant generating function under $Q$ \cite{sosh}, rejecting the lattice hypothesis on every singular pair and calibrating a bounded likelihood score on the remainder gives $58.61\%$ power. Table~\ref{tab:compare} compares explicit reductions. The optimal power of the unquantized intensity remains undetermined in this comparison. An earlier two-coin intensity rule gives only $25.73\%$: the information lost by that particular encoding is substantial. At the same observed length in 256 independent shorter images, the same overflow rule reaches $36.5583\%$ versus $36.5785\%$ by splitting the original 128. For this bit, the change from independent to paired regions accounts for only about $0.0202$ percentage point (Supplement, Sec.~S8).
+
+\paragraph{Displacing particles across cells.}
+Give each null particle an additional independent integer displacement $J$ with $\Prob(J=0)=1-\varepsilon$ and $\Prob(J=+j)=\Prob(J=-j)=\varepsilon 2^{-j-1}$ for $j\ge1$. For every $\varepsilon>0$, arbitrarily many source cells can enter a half-window with positive probability. The underlying spectrum remains quadratic with leading coefficient $1/12+6\varepsilon$. At $\varepsilon=.01$ the calibrated overflow bit gives $25.90\%$ power. Recalibrating the same $D\le14$ intensity bit yields $34.05\%$. A distinct intensity bit, set with probability $1-e^{-LI}(1+LI+(LI)^2/2)$, gives $31.17\%$ against the same sine alternative. A recalibrated two-count likelihood score reaches $41.08\%$, compared with a numerical upper bound of approximately $18.9621\%$ for any whole-count method at this same displacement strength. For the same perturbed lattice the full intensity score $D$ reaches $43.98\%$, overtaking this particular two-count score. These are numerical powers. Removing the exact support boundary affects the overflow rule strongly, while discrimination from either coarse spatial or intensity information persists. The change in $\varepsilon$ also changes the spectral amplitude and local correlations. A parameter sweep and the calibration of each encoding are given in Supplemental Material, Secs.~S6 and S8.
+
+\paragraph{Experimental interpretation.}
+The whole-window and two-channel counters use exactly the same exposures. Increasing the half-width to 8.5 permits ten detections under the unchanged lattice law on a positive-measure set of translations. The two underlying spectra remain unchanged while the ten-detection event loses its zero-size property. Which one-bit readout performs better also depends on how a scattering measurement is encoded. The specified hypotheses and detection law are part of the result. For instance, two-dimensional continuum Fermi-gas microscopy can incur site-parity projection \cite{deJongh}. In a one-dimensional model where independent retention precedes parity readout, a pixel of width $a\le1$ loses an additional fraction $pa^2/3$ of the retained mean in the shifted-cell model; the sine process gives $p\pi^2a^3/18+O(a^5)$ at small $a$ (Supplement, Sec.~S5). An experiment with such a detector needs its own calibration.
+
+\begin{thebibliography}{12}
+\bibitem{torq} S. Torquato, A. Scardicchio, and C. E. Zachary, \emph{Point processes in arbitrary dimension from fermionic gases, random matrix theory, and number theory}, J. Stat. Mech. P11019 (2008), \href{https://arxiv.org/abs/0809.0449}{arXiv:0809.0449}.
+\bibitem{gab} A. Gabrielli and S. Torquato, \emph{Voronoi and void statistics for superhomogeneous point processes}, Phys. Rev. E \textbf{70}, 041105 (2004).
+\bibitem{hawat} D. Hawat, G. Gautier, R. Bardenet, and R. Lachi\`eze-Rey, \emph{On estimating the structure factor of a point process, with applications to hyperuniformity}, Stat. Comput. \textbf{33} (2023), \href{https://doi.org/10.1007/s11222-023-10219-1}{doi:10.1007/s11222-023-10219-1}, Sec.~6.3.
+\bibitem{klatt} M. A. Klatt, G. Last, and N. Henze, \emph{A genuine test for hyperuniformity}, \href{https://arxiv.org/abs/2210.12790}{arXiv:2210.12790v2} (2026), Secs.~7--8.
+\bibitem{hkpv} J. B. Hough, M. Krishnapur, Y. Peres, and B. Vir\'ag, \emph{Determinantal Processes and Independence}, Probab. Surv. \textbf{3}, 206 (2006), Theorem 7.
+\bibitem{lyons} R. Lyons, \emph{Determinantal probability: Basic properties and conjectures}, Proc. Int. Congr. Math. (Seoul), Vol.~IV (2014), \href{https://rdlyons.pages.iu.edu/pdf/icm.pdf}{Theorem 3.7}.
+\bibitem{sosh} A. Soshnikov, \emph{Determinantal random point fields}, Russ. Math. Surv. \textbf{55}, 923 (2000), Theorem 2.
+\bibitem{deJongh} T. de Jongh \emph{et al.}, \emph{Quantum Gas Microscopy of Fermions in the Continuum}, Phys. Rev. Lett. \textbf{134}, 183403 (2025).
+\bibitem{tkk} S. Torquato, J. Kim and M. A. Klatt, Local number fluctuations in hyperuniform and nonhyperuniform systems: Higher-order moments and distribution functions, Phys. Rev. X \textbf{11}, 021028 (2021), \href{https://doi.org/10.1103/PhysRevX.11.021028}{doi:10.1103/PhysRevX.11.021028}.
+\bibitem{charlier} C. Charlier, Large gap asymptotics for the generating function of the sine point process, Proc. London Math. Soc. \textbf{123}, 103--152 (2021), \href{https://doi.org/10.1112/plms.12393}{doi:10.1112/plms.12393}.
+\bibitem{slep} D. Slepian and H. O. Pollak, Prolate spheroidal wave functions, Fourier analysis and uncertainty---I, Bell Syst. Tech. J. \textbf{40}, 43--63 (1961), \href{https://doi.org/10.1002/j.1538-7305.1961.tb03976.x}{doi:10.1002/j.1538-7305.1961.tb03976.x}.
+\end{thebibliography}
+\end{document}

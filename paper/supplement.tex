@@ -1,0 +1,142 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sinc}{\operatorname{sinc}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\title{Supplemental Material for\\Distinguishing a Fermi gas from a shuffled lattice with finite-image counts}
+\author{}
+\date{December 2, 2026}
+\begin{document}
+\maketitle
+Take $M$ independent restrictions to $W=[0,L)$ of a stationary unit-density process, followed by independent Bernoulli detection of each particle with probability $p$. Unless otherwise indicated $(L,M,p)=(16,128,4/5)$. The null $P$ is a stationary uniformly shuffled unit lattice. The alternative $Q$ is the sine-kernel determinantal process. All auxiliary draws in the procedures below are independent across images and independent of the particles. All sizes refer to $P$ and powers to $Q$.
+
+\section*{S1. A calibrated test of one real-valued intensity}
+Let $z=e^{-2\pi i u}$ and $H=1-\cos(2\pi u)$. The taper-weighted empirical density is $\widehat\rho_H=L^{-1}\sum H$. The empirical transform at $2\pi/L$ has its expected homogeneous contribution estimated as $L\widehat\rho_H\int_0^1 Hz\,du$. After subtraction and deterministic normalization the effective taper is $b=4H(z+1/2)/\sqrt{14}$. Direct expansion gives $\int b=0$ and $\int|b|^2=1$. Define $F=\sum b(x/L)$ over detected particles and $I=|F|^2/L$.
+
+Given $I$, choose $\Theta$ uniformly on $[0,2\pi)$, set $t=3/4$ and $w=(1+\cos(t\sqrt{LI}\cos\Theta))/2$. Draw $C$ from $\operatorname{Binomial}(2,w)$. Both flips share the same $w$. Write $q(t)=(1+\E J_0(t|F|))/2$, using $J_0(v)=(2\pi)^{-1}\int_0^{2\pi}\cos(v\cos\theta)d\theta$. Then $m_1=\E w=q(t)$, $m_2=\E w^2=[4q(t)+q(2t)-1]/4$ and
+\begin{equation}
+ (\Prob(C=0),\Prob(C=1),\Prob(C=2))=(1-2m_1+m_2,\,2m_1-2m_2,\,m_2).
+\end{equation}
+The distribution of $\sum C$ is the $M$-fold convolution of this triple. Numerically $q(.75)$ is $0.839567677$ under $P$ and $0.813526234$ under $Q$, while $q(1.5)$ is about $0.61650583$ and $0.58547691$. Reject for $\sum C<204$, and at equality reject with conditional probability about $0.18276427$ chosen from the null CDF. The resulting power is about $0.25728172$. The unrounded cutoff randomization is used in the code.
+
+For evaluation, angle-average the real part of the characteristic function of $\sum h_\theta(x)$, where $h_\theta(x)=\Re[e^{-i\theta}b(x/L)]$. For $Q$ the required function is
+\begin{equation}
+ \varphi_\theta(t)=\det\bigl(I+p M_{\exp(ith_\theta)-1}K_W\bigr),\qquad
+ K_W(x,y)=\sinc(x-y).
+\end{equation}
+Here $M_g$ multiplies by $g$, with $\sinc(x)=\sin(\pi x)/(\pi x)$. This is the determinantal linear-statistic formula \cite{berg}. For $P$, condition on the common offset $s$: multiply $1+p\int_{W\cap[j+s,j+s+1)}(e^{ith_\theta(x)}-1)\,dx$ over cells, then average over $s$. Nystr\"om quadrature \cite{born} uses $2L+24$ and $3L+24$ Gauss--Legendre nodes across $W$. Cell and shift integrals use orders 14 and 24. Angular trapezoid quadratures use 16 and 32 angles on a period $\pi$ for the real part. The resulting $q(t)$ and $q(2t)$ differ by less than $10^{-9}$ under refinement. The software coins allow an exactly specified test with tractable calibration. They can discard information in the original continuous intensity.
+
+\section*{S2. Any test of one whole-image count}
+The single-image $P$ count before thinning is $L+D$ for integer $L$, with $D$ equal to $-1,0,1$ with respective probabilities $1/6,2/3,1/6$. This follows from the $L-1$ intact cells and two independent Bernoulli edge cells of probabilities $s,1-s$, mixed over uniform $s$. Binomial thinning of this three-point law gives $P_1$. Under $Q$, let $\lambda_j$ be the eigenvalues of $K_W$ in decreasing order. The count law $Q_1$ is the distribution of $\sum_j\operatorname{Bernoulli}(p\lambda_j)$ with independent summands \cite{hkpv}. Set $P_N=P_1^{\otimes M}$, $Q_N=Q_1^{\otimes M}$. For any test $0\le\phi\le1$ with $\E_P\phi\le\alpha$,
+\begin{equation}
+ \E_Q\phi\le\lambda\alpha+\sum_{\boldsymbol n}(Q_N-\lambda P_N)_+
+ =\lambda\alpha+1-\sum_{\boldsymbol n}\min(Q_N,\lambda P_N).
+\end{equation}
+This includes events of positive alternative mass outside the null support. Round each finite single-frame log ratio $\log(Q_1/P_1)$ upwards to a multiple of $\Delta$ and convolve using the $Q_1$ masses. If the resulting sum is $s'$, then $e^{-s'}\le P_N/Q_N$ on that path. Retain only paths whose running rounded scores stay within $[-10,10]$ and sum $\min(1,\lambda e^{-s'})$ there. This gives a lower bound on the overlap and hence an upper bound on power, for the supplied single-frame laws. With eight and ten Gauss--Legendre nodes per unit length for the alternative and $\Delta=0.001,0.00025$, the numerical upper bounds are $0.22983124$ and $0.22277922$, respectively. The fine calculation uses $\lambda\simeq2.2973356$. These evaluations have no rigorous continuum quadrature remainder. These two diagonal settings change both the quadrature and the grid width. At $L=16,p=.8$ the mixed settings $(8,.00025)$ and $(10,.001)$ give $0.22277921652$ and $0.22983124107$. At the displayed precision the difference follows the log-ratio grid width (script \texttt{count\_dual.py}). Sections S4 and S7 give continuum bounds with rigorous error control.
+
+\section*{S3. Joint counts in adjacent halves}
+Take $L=2h$, with $h=8$. Write $(A,B)$ for the detected counts in $[0,h)$ and $[h,2h)$. Under $P$, conditional on $s$, introduce three independent Bernoulli$(s)$ variables $i,j,k$ for the left edge falling in the window, the middle cell falling on the right, and the rightmost cell falling outside. Before thinning the pair is $(h+i-j,h+j-k)$. Each particular assignment of these bits has unconditional probability $m!(3-m)!/4!$, $m=i+j+k$. Conditional on these true counts thin each coordinate independently. This yields the complete rational joint null law and $\operatorname{Cov}_P(A,B)=-p^2/6$.
+
+Under $Q$, put $D(z,w)=z-1$ on the left half and $w-1$ on the right. The joint probability generating function is $\det(I+pM_{D(z,w)}K_W)$ \cite{sosh}. Use a separate point grid on each half. In the finite matrix factorization $pK_W\simeq VV^*$ on the weighted grid, let $V_A,V_B$ be its blocks of rows. Evaluate
+\begin{equation}
+ \det\{I+(z-1)V_A^*V_A+(w-1)V_B^*V_B\}
+\end{equation}
+on roots of unity and Fourier-invert both coordinates. Eigenvalues of the thinned, quadrature-weighted kernel smaller than or equal to $10^{-13}$ are discarded. The sum of the positive discarded eigenvalues is below $10^{-12}$. The reconstructed table clips negative roundoff entries of magnitude below $10^{-12}$ and renormalizes. Eight and ten nodes per unit length and transform sizes $40^2,48^2$ give Fourier lengths exceeding the retained rank. The computed marginal and total laws agree with independent Bernoulli convolutions within $10^{-11}$ in summed absolute error. The numerical covariance equals $-0.15565203$. Let $P_{ab},Q_{ab}$ be the two joint tables. If $P_{ab}>0$, set
+\begin{equation}
+ D_{ab}=\operatorname{round}\{\max(-2,\min(2,\log(Q_{ab}/P_{ab})))/0.05\},
+\end{equation}
+and use $D_{ab}=40$ when $P_{ab}=0$. Reject for $\sum D_{ab}>31$, and at equality reject with probability about $0.88999720$ determined from the upper tail. Summing the two separate score convolutions gives power $0.55347820$. No fits to a data realization are used.
+
+Alternatively the per-image event $\max(A,B)\ge10$ has probability exactly zero under $P$ and numerically $e=0.0031518504554$ under $Q$. The probability of at least one event in the sample is $1-(1-e)^{128}\simeq0.332405$. Adding independent random rejection with probability $1/20$ in the absence of any event gives $1-(19/20)(1-e)^{128}\simeq0.365785$. Negative association supplies a strict lower bound without computing a joint determinant.
+
+\section*{S4. A rational certificate for a finite-sample comparison}
+Here all strict inequalities, including all spectral comparisons, are checked by rational or integer arithmetic in \texttt{certified\_counts.py}. Two inputs from the continuous process are the spectral Bernoulli representation \cite{hkpv} and negative association on disjoint sets for a locally trace-class positive contraction \cite{lyons}. The kernel $pK$ satisfies this condition because its unthinned Fourier multiplier is the indicator of $[-1/2,1/2]$.
+
+For $\ell=8,16$ compress the Fourier map from band $[-1/2,1/2]$ to window $[-\ell/2,\ell/2]$. Its squared singular values are those of $K$ restricted to that window. Rescaling both variables to $[-1,1]$ with measure $dx/2$ yields the kernel $\sqrt{\ell}\exp(i\pi\ell xy/2)$. Project both variables onto the Legendre polynomials of degrees $0,\ldots,d$, with $d=26,40$ respectively. Projection can only lower any singular value. The integral of $x^kP_n(x)$ against $dx/2$ equals $k!/[(k-n)!!(k+n+1)!!]$ for $k\ge n$ and $k-n$ even, and otherwise vanishes.
+
+For the compression use $\pi_*=314159265359/10^{11}$, certified within $10^{-11}$ by alternating arctangent bounds in Machin's formula. Truncate the exponential at order 136. The real-variable Taylor remainder is bounded by $26^{137}/137!$, because each derivative along the imaginary phase has modulus one before scaling. Round coefficients to $10^{-30}$ and unnormalized polynomial integrals to $10^{-16}$. In the orthonormal basis the total operator error is bounded by
+\begin{equation}
+ 4\left[8\,10^{-11}+\frac{26^{137}}{137!}+\frac{137}{2\,10^{30}}\right]
+ +\frac{4(d+1)(2d+1)}{2\,10^{16}} <10^{-9}.
+\end{equation}
+Mixed-parity entries vanish and the odd block has a common phase. For each rational candidate level in the script, count the positive eigenvalues of the squared compression minus that level times the Gram metric by fraction-free symmetric elimination. Each pivot is nonzero. At least $j$ squared singular values exceed the $j$th listed level. Subtract $10^{-8}$ from each level to absorb the operator error after squaring. This gives rational lower bounds $l_1,\ldots,l_m$ for the corresponding true eigenvalues, $m=14$ for $\ell=8$ and $23$ for $\ell=16$. Set the remaining $l_j=0$. The script records the complete two level sequences.
+
+For $\ell=8$, convolving independent Bernoulli$(pl_j)$ gives $\Prob(\sum_j B_j\ge10)>0.0015758982762$ as a lower bound for the true marginal tail $q$. Negative association implies $\Prob_Q(A\ge10,B\ge10)\le q^2$. With independent images the level-$1/20$ randomized-fallback rule thus has power at least $1-(19/20)(1-q)^{256}>0.36557834$. Omitting the fallback gives power exceeding $0.3321$ at exactly zero size.
+
+For $\ell=16$ write $\widetilde Q_1$ for the parallel rational Bernoulli convolution. Since $\operatorname{Tr}K_W=16$, coupling each spectral Bernoulli draw to the same uniform random variate yields
+\begin{equation}
+ d_{\rm TV}(Q_N,\widetilde Q_1^{\otimes M})\le Mp\left(16-\sum_jl_j\right)=0.000413696 .
+\end{equation}
+This controls any randomized test by the same additive error. The affinity of $P_N$ and $\widetilde Q_1^{\otimes M}$ is $\mathcal A=(\sum_n\sqrt{P_1(n)\widetilde Q_1(n)})^{128}$. On passing to the binary reject/accept outcome, Cauchy--Schwarz implies that the affinity can only increase. At size $\le\alpha$, any power $\ge b>\alpha$ would imply $\mathcal A\le\sqrt{\alpha b}+\sqrt{(1-\alpha)(1-b)}$. For $b=0.3375$, lower-bounding each square root in $\mathcal A$ on a $10^{-18}$ mesh and upper-bounding the two roots on the right gives the reverse strict inequality. The power of every size-$0.05$ test based on the unapproximated total counts is therefore less than $0.3375+0.000413696=0.337913696$. This proves a gap exceeding $0.0276$ to the fallback two-half test. The exact null size is preserved because only the alternative was approximated for this certificate.
+
+\section*{S5. Site-parity sensitivity}
+A model suggested by two-dimensional continuum gas microscopy \cite{imaging} first retains each particle with probability $p$, then returns $O=N\bmod2$ for each pixel of width $a$, where $N$ is its retained count. Define the additional relative mean loss $f=(pa-\E O)/(pa)$. Under $P$ a pixel of width $a\le1$ crosses at most one cell boundary, with unconditional density one for a boundary at $v\in(0,a)$. The double-occupancy probability is $p^2\int_0^a v(a-v)dv=p^2a^3/6$, yielding $f=pa^2/3$. Under $Q$, $\E O=(1-\det(I-2pK_{[0,a]}))/2$. The factorial second moment is $2p^2\int_0^a(a-r)[1-\sinc^2 r]dr=p^2\pi^2a^4/18+O(p^2 a^6)$. For integer $N\ge0$, $0\le (N)_2-(N-O)\le (N)_3$. The three-point Gram determinant is $O(a^4)$ after subtracting the first Fourier vector from the two others; each difference has norm $O(a)$. Integration yields $\E(N)_3=O(p^3a^7)$. Hence $f=p\pi^2a^3/18+O(a^5)$ at fixed positive $p$. At $p=.8$, $a=.2$ the calculated extra losses are $1.067\%$ and $0.344\%$ under the two models. These marginal differences do not determine a joint law of observed pixel parities or the test powers after parity readout.
+
+\section*{S6. Tails of the lattice displacements}
+Add independent marks $J$ to the cell-uniform offsets, with $\Prob(J=0)=1-\varepsilon$ and $\Prob(J=\pm j)=\varepsilon2^{-j-1}$ for each sign and $j\ge1$. Any finite selection of distinct distant cells can send one particle each to a fixed subwindow with positive probability when $\varepsilon>0$. The structure factor of an independently displaced lattice away from Bragg peaks is $1-|\phi(k)|^2$, where $\phi$ is the displacement characteristic function \cite{gab}. Multiplication by the uniform-cell transform removes the nonzero reciprocal-lattice peaks. The shift has variance $6\varepsilon$, giving $S(k)=(1/12+6\varepsilon)k^2+O(k^4)$.
+
+For a fixed common offset, sum over possible marks at each source index to obtain its two arrival probabilities into the left and right halves. Multiplying these independent three-outcome generating polynomials and integrating the common offset gives the joint law. Pool counts $\ge13$ in each coordinate into its last bin. Truncating individual marks at $|J|\le R$ by dropping detections from larger displacements changes the $M$-image experiment in total variation by at most $MpL\varepsilon 2^{-R}$, the expected count of omitted detected particles. Use $R=48$ with $64$ Gauss--Legendre nodes for the common translation and repeat at $R=40$ with $52$ nodes. The degree of a truncated count probability in the common offset is at most $2R+L+1$ so both rules are exact for that integration in real arithmetic. The characteristic function is computed by convolving the same displacement masses with the per-cell integrals in S1, then multiplying over source cells. The soft-null size is recalibrated separately for each $\varepsilon$ using the paired histogram or the one-image ternary law.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\hline
+$\varepsilon$ & Split score, refitted & Split score, fixed & $\sum C$ & Optimal from all $C$ \\
+\hline
+.010 & 41.08 & 40.97 & 20.70 & 20.77\\
+.025 & 25.11 & 24.18 & 14.47 & 14.50\\
+.050 & 11.58 & 8.76 & 7.47 & 7.49\\
+.100 & 12.96 & 0.80 & 1.62 & 11.81\\
+.250 & 82.95 & 0.00015 & 0.0069 & 65.16\\
+\hline
+\end{tabular}
+\end{center}
+At $\varepsilon=.10,.25$, calibration must account for the reversal in signal direction: the refitted score and the optimal trit likelihood adapt, whereas the upper tail of the frozen split score and the lower tail of $\sum C$ lose power. Entries are attainable or optimal powers (percent) at size $5\%$, evaluated numerically. The fixed split score uses the $\varepsilon=0$ score on pooled counts and recalibrates only the critical rule. The last column orders all trinomial histograms of the $M$ stored scores $C$ by likelihood ratio, randomizing at the boundary. Exchangeability implies that ordering the original sequence supplies no further information about these two simple hypotheses. Optimality in that column applies only after the randomized reduction of the intensity to $C$. At $\varepsilon=.01$ the single bit indicating $\max(A,B)\ge10$ is no longer a null-impossible event. Calibrating its frequency across images by an upper-tail binomial test at 5\% gives power $25.8957\%$, exceeding the numerical optimum $20.7658\%$ based on the specified intensity trits.
+
+
+\paragraph{Details of the spectral check in S4.} Separate the even and odd real blocks after removing the diagonal Fourier phases. Let $R$ denote the rounded matrix of unnormalised Legendre integrals in a block and $D_{nn}=\sqrt{2n+1}$. The compression is $\sqrt{\ell}\,DRD$. The sign count for its squared singular values above $t$ is the positive inertia of the rational matrix $\ell D^2RD^2R^{\mathsf T}D^2-tD^2$, obtained by congruence with $D$. Rounding the integral and allowing the stated operator tolerance gives the lower eigenvalues used in S4. For the rational whole-count surrogate, downward rounding of the single-outcome square roots gives a product affinity above $0.92326517$ (approximately $0.9232651753$). At size $0.05$ and surrogate power $0.3375$ the Bernoulli two-outcome affinity is approximately $0.9232353932$. The former exceeds the latter by a strict rational comparison with outward square-root enclosures. Monotonicity for power above size gives the S4 upper bound after adding the transfer error.
+
+\section*{S7. A certified overlap bound for the one-count experiment}
+With $\ell=16$ form the rational Bernoulli convolution $\widetilde Q_1$ of S4. For every test the error in transferring its power from $\widetilde Q_1^{\otimes M}$ to $Q_1^{\otimes M}$ is at most $e=0.000413696$. Unlike the affinity argument in S4, the calculation below retains the one-sided shape of the likelihood-ratio tail. Use the rational terminal multiplier $\lambda=23/10$ and likelihood grid ratio $\rho=1001/1000$. For each outcome with mass under both rational laws, choose the least integer $k$ for which $\rho^k\ge\widetilde Q_1(n)/P_1(n)$, by directed rational comparisons. If the running sum of indices is $j$, then $\rho^{-j}$ lower-bounds the exact sequence likelihood ratio $P_N/\widetilde Q_N$ on that path. Recursively convolve the retained common-support masses under $\widetilde Q_1$, discarding paths as soon as $|j|>10000$. Keep lower enclosures via downward quantization of single-frame masses on a $2^{-20}$ grid, stepwise masses on a $2^{-32}$ grid and terminal weights $\min(1,\lambda\rho^{-j})$ on a $2^{-31}$ grid. Each discarded or rounded-away term has nonnegative contribution to the true overlap. For the positive-index terminal grid, start at the rounded-down multiplier, round downward on each multiplication by $1000/1001$, and cap the resulting terminal weight at one after the multiplication. For nonpositive indices the weight is one. Integer arithmetic gives an overlap lower bound of $8156002220200864976/2^{63}$. Thus every test with $P$-size at most $1/20$ has power at most
+\[
+ 1+\frac{23}{10}\frac{1}{20}
+ -\frac{8156002220200864976}{2^{63}}+0.000413696
+ <0.231138164.
+\]
+The transfer term comes from the one-sided spectral coupling in S4. The script \texttt{certified\_overlap.py} checks the inequality with directed rational and integer arithmetic. The upper bound applies to all randomized tests and all possible orderings of the $128$ counts. It is a certified, less sharp alternative to the floating-point Nystr\"om and log-grid computation of S2.
+
+\section*{S8. Stronger intensity and joint-count rules}
+\paragraph{Two projections from one intensity.} Let $t=.75$, $r=\sqrt{LI}$ and $\theta$ be uniformly random; sample $C_1,C_2$ independently conditional on $(r,\theta)$, each with ten trials and with their respective probabilities $(1+\cos(t r\cos\theta))/2$, $(1+\cos(t r\sin\theta))/2$. Only $I$ is required. To compute the complete single-image distribution of $D=C_1+C_2$, put
+\begin{equation}
+ G(v;x,y)=\left[1+(v-1)\frac{1+\cos x}{2}\right]^{10}
+          \left[1+(v-1)\frac{1+\cos y}{2}\right]^{10}.
+\end{equation}
+For each $d=0,\ldots,20$, the coefficient of $v^d$ has a finite expansion $\sum_{j,k}a_{djk}e^{i(jx+ky)}$ with $|j|,|k|\le10$. Averaging at $(x,y)=(tr\cos\theta,tr\sin\theta)$ replaces each exponential by $J_0(tr\sqrt{j^2+k^2})$. Let $\Phi(s)=\E J_0(s|F|)=2q(s)-1$, evaluated as in S1. The resulting single-image probability is $\sum_{j,k}a_{djk}\Phi(t\sqrt{j^2+k^2})$. Convolve the $D$ probabilities over the images. The size-$0.05$ lower-tail rule rejects when $\sum D<2089$ and at equality with probability $0.78588002$, giving power $0.56120207$. Optimal use of these scores could give higher power.
+
+Taking one bit $Y=1_{\{D\le14\}}$ yields $q_P\simeq0.209436806835$, $q_Q\simeq0.264265043284$. With $128$ independent bits, reject for $\sum Y>35$ or at equality with probability $0.96454744$, obtaining $0.43744932$ power. The use of a common angle for the two projections is essential for both reported powers. At $\varepsilon=.01$, the same bit has null probability $0.218378383074$ and unchanged alternative probability. The recalibrated rule rejects above 36 and at equality with probability $0.67820182$, giving power $0.340485$. Using all of $D$ at this same displacement strength, reject when $\sum D<2077$ and at equality with probability $0.79847764$. This yields power $0.43976473$, above the $0.410829$ for the refitted split score. Drawing fresh independent angles per projection defines a different rule.
+
+\paragraph{A monotone intensity bit.} Draw one Bernoulli score with probability $h(x)=1-e^{-x}(1+x+x^2/2)$ given $x=LI$. This response is monotone on $[0,\infty)$ and needs no orientation data. The identities
+\begin{equation}
+ \int_0^\infty e^{-u}L_n(u)J_0(2\sqrt{u x})\,du=e^{-x}x^n/n!
+\end{equation}
+follow from the Laguerre generating function and the Laplace transform of $J_0$. Hence $\Prob(Y=1)=1-\int_0^\infty e^{-u}(3-3u+u^2/2)\Phi(2\sqrt u)\,du$. Use successively 24, 32, 48, 64 radial Gauss--Laguerre nodes, 16, 24, 32, 48 angular directions, 16, 22, 24, 30 nodes for the cell integrals, and 56, 80, 96, 112 nodes for the sine determinant. The single-image probabilities are $0.38640684$ under the bounded null, $0.39604827$ under the softened null at $\varepsilon=.01$, and $0.44623768$ under $Q$. The level-$0.05$ binomial upper-tail thresholds (randomized at equality) are 59 and 60, respectively, with tie probabilities about $0.91375$ and $0.62210$. The powers are $0.3961128$ and $0.3117241$. These quadratures are numerical benchmarks; the rigorous theorem in S4 and S7 concerns the data processing into total counts and the spatial overflow bit.
+
+\paragraph{Using all null-impossible pairs.} For the bounded null the joint support is $0\le a,b\le9$, $a+b\le17$. This follows from S3's pre-thinning triples and independent loss: the configurations $(9,8)$ and $(8,9)$ have positive probability and together dominate every pair in the stated support. Thus the pair $(9,9)$ is the only additional null-impossible outcome inside the square $[0,9]^2$. Set a bit for $(A,B)$ outside the joint support. If any of the 128 bits is set, reject immediately. Randomizing at probability $1/20$ in the complementary case gives power $0.385474$ numerically. One may further assign a quantized score to each common-support pair as in S3, with singular pairs giving an automatic rejection regardless of all other data. Under $P$ this has the same calibration as the S3 rule; under $Q$ the non-singular single-frame score masses are a subprobability, whose $128$-fold convolution gives the non-singular rejection contribution. Add $1-(1-s)^{128}$ where $s$ is the single-frame singular mass. The common-support score sum rejects above 31 and at equality with probability approximately $0.88999720$. The resulting power is $0.5860512$. This improves upon the S3 convention that assigned a large but finite score to a singular event. The $58.61\%$ vs $56.12\%$ comparison concerns only these specified rules.
+ 
+\paragraph{Independent smaller windows and signal direction.} With 256 independent images of length eight instead of the same 128 images cut in half, a null-impossible count has a different joint law. Random fallback at level $5\%$ gives power $0.365583$ for any overflow, compared with $0.365785$ in the paired images. Assign the integers $(6,5,4,3,2,1,0,-1,0,8)$ to individual short-window counts $0,\ldots,9$, and reject immediately on overflow. With 256 independent counts, rejecting for score sum above 84 and at equality with probability $0.40069104$ gives power $0.574660$. This uses twice the independent preparations. At $\varepsilon=.01$ the whole-image-count overlap method of S2 under the softened null yields a numerical upper bound of approximately $0.189621$. At $\varepsilon=.025$ and $.05$ the corresponding upper bounds are approximately $0.146200$ and $0.095961$. Each is computed from the unpooled whole-window count distribution: convolve the Bernoulli arrivals conditional on the common lattice phase and then integrate over this phase. The pooled joint histogram described in S6 instead coarsens both coordinates before summing. Across the soft-null sweep the success probability of $\max(A,B)\ge10$ rises through the alternative probability, so the best rejection tail for that specific bit can change. Across $\varepsilon=.01,.025,.05$ this bit achieves $25.8957,12.5397,5.5026\%$, respectively; the best tests of the S6 ternary sequence reach $20.7658,14.5020,7.4897\%$. Their ordering reverses at the latter two settings. At $\varepsilon=.10,.25$ the calibrated overflow bit switches to the opposite tail and attains approximately $7.67\%,36.93\%$, while the optimized ternary powers are $11.81\%,65.16\%$. Thus an ordering under one softening parameter cannot be extrapolated to all parameters.
+
+
+\paragraph{Reproducibility.} Run \texttt{certified\_counts.py} and \texttt{certified\_overlap.py} with Python 3. Both use only the standard library. The rules of S8 are implemented in \texttt{intensity\_projections.py}, \texttt{intensity\_monotone.py} and \texttt{readout\_controls.py}. The companion Python/NumPy scripts \texttt{count\_dual.py}, \texttt{first\_mode\_binary.py}, \texttt{split\_counts.py}, \texttt{pixel\_parity.py} and \texttt{soft\_jitter.py} reproduce the numerical entries using their supplied helper modules. The inequalities of S4 and S7 use exact arithmetic.
+\begin{thebibliography}{9}
+\bibitem{berg} T. Berggren and M. Duits, \href{https://arxiv.org/abs/1611.00991}{arXiv:1611.00991v2}, Eq.~(2.2), Math. Phys. Anal. Geom. \textbf{20}, 19 (2017).
+\bibitem{born} F. Bornemann, \href{https://arxiv.org/abs/0804.2543}{arXiv:0804.2543v2}, Eq.~(6.1), Math. Comp. \textbf{79}, 871 (2010).
+\bibitem{hkpv} J. B. Hough \emph{et al.}, \href{https://arxiv.org/abs/math/0503110}{arXiv:math/0503110v2}, Theorem 7, Probab. Surv. \textbf{3}, 206 (2006).
+\bibitem{sosh} A. Soshnikov, \href{https://arxiv.org/abs/math/0002099}{arXiv:math/0002099v4}, Theorem 2, Russ. Math. Surv. \textbf{55}, 923 (2000).
+\bibitem{lyons} R. Lyons, \href{https://rdlyons.pages.iu.edu/pdf/icm.pdf}{Determinantal probability: Basic properties and conjectures}, Theorem 3.7, Proc. Int. Congr. Math. (Seoul), Vol.~IV (2014).
+\bibitem{gab} A. Gabrielli and S. Torquato, \href{https://doi.org/10.1103/PhysRevE.70.041105}{Phys. Rev. E \textbf{70}, 041105} (2004).
+\bibitem{imaging} T. de Jongh \emph{et al.}, \href{https://doi.org/10.1103/PhysRevLett.134.183403}{Phys. Rev. Lett. \textbf{134}, 183403} (2025).
+\end{thebibliography}
+\end{document}
